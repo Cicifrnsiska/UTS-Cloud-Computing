@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Barang</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-color: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --gradient: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+            --border-color: #334155;
+            --input-bg: #0f172a;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --font-main: 'Outfit', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Modern Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 3rem 1rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.04em;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            font-weight: 400;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr 1.7fr;
+            }
+        }
+
+        /* Card styles with fade-in and hover effects */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.4), 
+                        0 8px 12px -6px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            transform: translateY(15px);
+            animation: slideUp 0.5s ease-out forwards;
+        }
+
+        .card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+        .card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.45), 
+                        0 0 20px var(--accent-glow);
+        }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            letter-spacing: -0.02em;
+        }
+
+        .count-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-radius: 999px;
+            background-color: var(--border-color);
+            color: var(--accent-color);
+        }
+
+        /* Form validation styles and inputs */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.85rem 1.1rem;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        /* Realtime Validation Indicator */
+        .form-control:required:valid {
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.9rem 1.5rem;
+            background: var(--gradient);
+            border: none;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn:hover {
+            opacity: 0.95;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Search input design */
+        .search-wrapper {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        /* Table styling refinements */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.02);
+            color: var(--accent-color);
+            font-weight: 700;
+            padding: 1.2rem;
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.07em;
+        }
+
+        td {
+            padding: 1.2rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+            transition: background-color 0.2s ease;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Status and alert animations */
+        .alert {
+            padding: 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .alert-danger {
+            background-color: rgba(239, 68, 68, 0.06);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: var(--error-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Spinner for Form Submit Button */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistem Manajemen Barang</h1>
+            <p>Aplikasi web multi-kontainer Docker untuk mengelola inventaris barang</p>
+        </header>
+
+        {% if error %}
+        <div class="alert alert-danger">
+            <strong>Terjadi Kesalahan Koneksi:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="grid">
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-header-flex">
+                    <div class="card-title">Tambah Barang Baru</div>
+                </div>
+                
+                <form id="barangForm" action="/add" method="POST" onsubmit="handleFormSubmit(event)">
+                    <div class="form-group">
+                        <label for="nama">Nama Barang</label>
+                        <input type="text" id="nama" name="nama" class="form-control" placeholder="Contoh: Sepatu Olahraga" required maxlength="100" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="harga">Harga (Rupiah)</label>
+                        <input type="number" id="harga" name="harga" class="form-control" placeholder="Contoh: 150000" min="1" max="2000000000" required autocomplete="off">
+                    </div>
+                    <button type="submit" id="submitBtn" class="btn">Tambah Barang</button>
+                </form>
+            </div>
+
+            <!-- Table Card -->
+            <div class="card">
+                <div class="card-header-flex">
+                    <div class="card-title">Daftar Inventaris Barang</div>
+                    <span class="count-badge" id="itemCountBadge">{{ barang_list|length }} Barang</span>
+                </div>
+
+                {% if barang_list %}
+                <!-- Realtime client search bar -->
+                <div class="search-wrapper">
+                    <input type="text" id="searchInput" class="form-control" placeholder="🔍 Cari nama barang secara instan..." onkeyup="filterTable()">
+                </div>
+                {% endif %}
+
+                <div class="table-responsive">
+                    <table id="barangTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 15%">ID</th>
+                                <th style="width: 55%">Nama Barang</th>
+                                <th style="width: 30%">Harga</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if barang_list %}
+                                {% for barang in barang_list %}
+                                <tr>
+                                    <td>#{{ barang.id }}</td>
+                                    <td style="font-weight: 500;">{{ barang.nama }}</td>
+                                    <td>Rp {{ "{:,.0f}".format(barang.harga).replace(",", ".") }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="empty-state">
+                                        Belum ada data barang. Silakan masukkan barang baru menggunakan formulir di sebelah kiri.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI Enhancements Scripts -->
+    <script>
+        // Form double-submission prevention and custom input validations
+        function handleFormSubmit(event) {
+            const form = event.target;
+            const submitBtn = document.getElementById("submitBtn");
+            const namaInput = document.getElementById("nama");
+            const hargaInput = document.getElementById("harga");
+
+            // Client side validation checks
+            if (!namaInput.value.trim()) {
+                alert("Nama barang tidak boleh kosong!");
+                event.preventDefault();
+                return;
+            }
+
+            const harga = parseInt(hargaInput.value, 10);
+            if (isNaN(harga) || harga <= 0) {
+                alert("Harga barang harus berupa angka positif dan lebih dari 0!");
+                event.preventDefault();
+                return;
+            }
+
+            // Disable submit button and add visual loading feedback
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Memproses...';
+        }
+
+        // Fast Client-Side Search Filter
+        function filterTable() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toLowerCase().trim();
+            const table = document.getElementById("barangTable");
+            const tbody = table.querySelector("tbody");
+            const trs = tbody.getElementsByTagName("tr");
+            
+            let visibleCount = 0;
+
+            // Remove existing filtered-empty-state row if it exists
+            const existingEmptyRow = document.getElementById("emptyFilterRow");
+            if (existingEmptyRow) {
+                existingEmptyRow.remove();
+            }
+
+            for (let i = 0; i < trs.length; i++) {
+                // Ignore the custom emptyFilterRow if present in loop
+                if (trs[i].id === "emptyFilterRow") continue;
+
+                const tdNama = trs[i].getElementsByTagName("td")[1];
+                if (tdNama) {
+                    const namaText = tdNama.textContent || tdNama.innerText;
+                    if (namaText.toLowerCase().indexOf(filter) > -1) {
+                        trs[i].style.display = "";
+                        visibleCount++;
+                    } else {
+                        trs[i].style.display = "none";
+                    }
+                }
+            }
+
+            // Update item count badge dynamically
+            const badge = document.getElementById("itemCountBadge");
+            badge.textContent = `${visibleCount} Barang`;
+
+            // Display a custom row if no items matched the search term
+            if (visibleCount === 0 && trs.length > 0) {
+                const emptyRow = document.createElement("tr");
+                emptyRow.id = "emptyFilterRow";
+                emptyRow.innerHTML = `
+                    <td colspan="3" class="empty-state" style="padding: 4rem 1rem;">
+                        Pencarian "${input.value}" tidak menemukan hasil.
+                    </td>
+                `;
+                tbody.appendChild(emptyRow);
+            }
+        }
+    </script>
+</body>
+</html>
